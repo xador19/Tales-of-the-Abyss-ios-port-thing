@@ -21,9 +21,8 @@ packs and built `.ipa` files will never be shared here, and issues asking for th
 
 - **Native speed.** The game's main processor code runs as compiled ARM code. The rest of the PS2 (vector units,
   sound, disc) is emulated, and the graphics go through [PCSX2](https://github.com/PCSX2/pcsx2)'s GS renderer on Metal.
-- **60 or 120 fps**, by drawing extra in-between pictures with the game's own renderer, not by generating frames
-  from images. The game logic still runs at its original 30 steps a second, so speed, physics and timing stay exactly
-  as on PS2. See [how 60 and 120 fps work](docs/HOW-60-120-FPS-WORKS.md).
+- **60 or 120 fps** with real frames drawn by the game itself, not generated ones. See
+  [60 and 120 fps: real frames, not generated ones](#60-and-120-fps-real-frames-not-generated-ones) below.
 - **HD textures:** any PCSX2-format texture pack for SLUS-21386 works. Drop it into the app's folder and turn it on in
   settings. Not included; bring your own.
 - **4:3 at 2×, 3× or 4×** the PS2's resolution (4× is 2560×1792).
@@ -34,6 +33,24 @@ packs and built `.ipa` files will never be shared here, and issues asking for th
 - **Settings panel:** tap the gear at the top, or press Select + Start (or the PS/Home button). Set the frame rate
   30/60/120, resolution, touch controls and HD textures there.
 - Even frame pacing on ProMotion screens. 120 fps falls back to 60 by itself if the phone can't keep up.
+
+## 60 and 120 fps: real frames, not generated ones
+
+The PS2 game moves its world 30 times a second. Between two of those steps, this port has the game **draw the 3D scene
+again** with every character, weapon and the camera placed partway between the two steps: halfway at 60 fps, at
+quarters at 120 fps. Every extra frame is rendered by the game, from real positions. The game's logic still runs exactly
+30 steps a second, as on PS2. This is called game-level interpolation, and it's how many official remasters do 60 fps.
+
+It is **not** either of the two things that usually get called "60 fps":
+
+- **Frame generation or motion smoothing** (TV motion smoothing, Lossless Scaling, AFMF, DLSS/FSR frame generation)
+  *guesses* a new image from two finished ones. That smears and warps edges, text and menus, and it adds at least a
+  whole frame of delay. Nothing here is guessed.
+- **A 60 fps cheat patch** makes the game *run its logic twice as fast*, which in this game means double speed and
+  broken timing. Here the game runs at its normal speed.
+
+The cost: what you see is about 1/60 of a second behind the game, and particle effects still move at 30. The full
+comparison and how it's built: [how 60 and 120 fps work](docs/HOW-60-120-FPS-WORKS.md).
 
 ## What you need
 

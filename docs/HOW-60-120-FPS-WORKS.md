@@ -1,9 +1,35 @@
 # How 60 and 120 fps work
 
 Tales of the Abyss updates its world 30 times a second on the PS2. This port shows it at 60 or 120 pictures a second
-**without speeding the game up and without making pictures out of pictures**. Every picture is drawn by the game's own
-renderer. It's the same idea as the 60 fps modes of some official remasters: the game logic stays at 30 and the
-renderer draws the moments between two logic steps.
+**without speeding the game up and without making pictures out of pictures**. Every extra picture is a real one: the
+game's own renderer draws the 3D scene a second (or fourth) time, with every character, weapon and the camera placed
+partway between where they were in the last step and where they are now. The game logic stays at its 30 steps a second.
+
+This is *game-level interpolation*, the method behind the 60 fps modes of many official remasters and PC ports. It's
+often confused with two other things people call "60 fps", which work very differently and have real downsides.
+
+## Three ways to get "60 fps", compared
+
+| | **This port: game-level interpolation** | **Frame generation / motion smoothing** | **60 fps cheat patch** |
+|---|---|---|---|
+| Examples | official remaster 60 fps modes | TV "motion smoothing", AMD Fluid Motion Frames, Lossless Scaling, DLSS/FSR frame generation | PCSX2 *pnach* 60 fps codes |
+| Where the extra pictures come from | the game draws them, from the real 3D positions | guessed from two finished images, by estimating how pixels moved | the game simply runs its whole logic twice as often |
+| Picture quality | every pixel is real: no smearing or warping | ghosting and warping around edges, menus and text; worse in fast motion | real pictures |
+| Game speed, physics, timers | unchanged: the logic is exactly the PS2's 30 steps a second | unchanged | often wrong: double speed, broken physics or timers unless each one is patched |
+| Added delay | about 1/60 s: the newest step is shown half a step later | at least a whole frame (it must wait for the next one), plus processing | none |
+| Menus and 2D | shown as drawn, never blended | blended, so text and UI can shimmer | sped up with everything else |
+
+In short: frame generation *guesses* what's between two pictures, a cheat patch makes the game *run faster*, and this
+port asks the game to *draw* what's between two steps.
+
+### What it costs
+
+- **A little delay.** To draw the halfway picture, the port needs the step that comes after it, so what you see is about
+  1/60 of a second behind the game (1/120 s more at 120). That's less than any frame generation, and few people notice.
+- **Only what's hooked moves smoothly.** Everything in the 3D scene does: characters, their weapons and gear, the world,
+  the camera. Particle effects and some 2D effects don't use the scene's matrices, so they still move at 30.
+- **It's specific to this game.** The hooks sit at addresses in Tales of the Abyss's own program (US version). A cheat
+  patch or frame generation works the same on every game; this has to be built for each one.
 
 ## Not a cheat code
 

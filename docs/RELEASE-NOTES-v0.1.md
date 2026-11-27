@@ -20,9 +20,10 @@ Then install `dist/TotA.ipa` with Sideloadly or AltStore. The full guide is **[B
 
 ### What's in it
 
-- **60 / 120 fps the right way.** The game's own renderer draws the in-between moments, and the logic stays at 30 steps
-  a second, so nothing speeds up. No frame generation and no cheat-code patch.
-  **[How it works](HOW-60-120-FPS-WORKS.md)**
+- **60 / 120 fps with real frames.** Between two of the game's 30 logic steps, the game itself draws the 3D scene again
+  with everything placed partway between them. That's not frame generation (which guesses images from other images
+  and smears edges and text) and not a cheat patch (which runs the game twice as fast). The game keeps its normal
+  speed, at a cost of about 1/60 s of delay. **[How it works, compared](HOW-60-120-FPS-WORKS.md)**
 - **PCSX2's GS on Metal** inside the app: PCSX2-format HD texture packs (bring your own) and 2×/3×/4× resolution
 - **4:3** at up to 2560×1792
 - **Partial Undub**: the script applies lifebottle's patch for you (bring your own patch)
